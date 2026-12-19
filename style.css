@@ -56,6 +56,7 @@ body {
 
 img {
   max-width: 100%;
+  height: auto;
   display: block;
 }
 
@@ -367,6 +368,10 @@ section.alt {
 .profile-image img {
   border-radius: 22px;
   box-shadow: var(--pmx-shadow);
+}
+
+.card-spacing {
+  margin-top: 24px;
 }
 
 /* Footer */
