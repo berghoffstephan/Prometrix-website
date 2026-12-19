@@ -26,6 +26,7 @@
   --pmx-blue-dark: #1f3254;     /* CI Dunkelblau */
   --pmx-turquoise: #42b49a;     /* CI Türkisgrün – für Flächen, Linien, Akzente */
   --pmx-turquoise-text: #237a66; /* abgedunkeltes Türkisgrün für gut lesbaren Text auf Weiß */
+  --pmx-neon: #00ffc6;          /* Neon-Akzent – nur auf Dunkelblau, auf Weiß nicht lesbar */
   --pmx-text: #1f2937;
   --pmx-muted: #5b6472;
   --pmx-line: #e4eaf1;
@@ -76,9 +77,9 @@ a {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(20, 35, 61, 0.97);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(231, 237, 243, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .header-inner {
@@ -104,14 +105,19 @@ a {
 .site-nav a {
   font-size: 14px;
   font-weight: 600;
-  color: var(--pmx-blue-dark);
+  color: #ffffff;
   letter-spacing: 0.02em;
   transition: 0.2s ease;
 }
 
 .site-nav a:hover,
 .site-nav a.active {
-  color: var(--pmx-turquoise-text);
+  color: var(--pmx-neon);
+}
+
+.site-header a:focus-visible {
+  outline: 3px solid var(--pmx-neon);
+  outline-offset: 4px;
 }
 
 /* Hero */
@@ -819,6 +825,14 @@ a.link {
 }
 
 @media (max-width: 640px) {
+  h1,
+  h2,
+  h3,
+  .card li {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
   .button {
     width: 100%;
   }
