@@ -22,17 +22,17 @@
 
 :root {
   /* ProMetriX CI-Farben (siehe Corporate Identity / CI_Design) */
-  --pmx-blue: #2d466e;          /* CI Blau */
-  --pmx-blue-dark: #1f3254;     /* CI Dunkelblau */
-  --pmx-turquoise: #42b49a;     /* CI Türkisgrün – für Flächen, Linien, Akzente */
-  --pmx-turquoise-text: #237a66; /* abgedunkeltes Türkisgrün für gut lesbaren Text auf Weiß */
+  --pmx-blue: #1f3254;          /* aufgehelltes Nachtblau für Verläufe und Schaltflächen */
+  --pmx-blue-dark: #14233d;     /* CI Nachtblau */
+  --pmx-turquoise: #008f72;     /* CI Markengrün – für Flächen, Linien, Akzente */
+  --pmx-turquoise-text: #237a66; /* dunkleres Grün für gut lesbaren kleinen Text auf Weiß */
   --pmx-neon: #00ffc6;          /* Neon-Akzent – nur auf Dunkelblau, auf Weiß nicht lesbar */
   --pmx-text: #1f2937;
   --pmx-muted: #5b6472;
   --pmx-line: #e4eaf1;
   --pmx-bg-soft: #f6f9fb;
   --pmx-white: #ffffff;
-  --pmx-shadow: 0 18px 40px rgba(31, 50, 84, 0.08);
+  --pmx-shadow: 0 18px 40px rgba(20, 35, 61, 0.08);
   --pmx-radius: 18px;
   --pmx-max: 1180px;
 }
@@ -125,7 +125,7 @@ a {
 .hero,
 .page-hero {
   background:
-    radial-gradient(circle at top right, rgba(66, 180, 154, 0.16) 0%, rgba(66, 180, 154, 0.08) 14%, transparent 34%),
+    radial-gradient(circle at top right, rgba(0, 143, 114, 0.16) 0%, rgba(0, 143, 114, 0.08) 14%, transparent 34%),
     linear-gradient(180deg, #ffffff 0%, #f9fbfd 100%);
 }
 
@@ -232,8 +232,8 @@ a {
 .trust-strip span {
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(31, 50, 84, 0.05);
-  border: 1px solid rgba(31, 50, 84, 0.08);
+  background: rgba(20, 35, 61, 0.05);
+  border: 1px solid rgba(20, 35, 61, 0.08);
   font-size: 13px;
   font-weight: 600;
 }
@@ -550,7 +550,7 @@ a.link {
 .dimension-list li {
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(66, 180, 154, 0.12);
+  background: rgba(0, 143, 114, 0.12);
   color: var(--pmx-blue-dark);
   font-size: 13px;
   font-weight: 600;
@@ -676,8 +676,8 @@ a.link {
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  background: var(--pmx-turquoise);
-  color: var(--pmx-blue-dark);
+  background: var(--pmx-turquoise-text);
+  color: #ffffff;
   font-weight: 700;
   text-align: center;
   padding: 16px;
@@ -724,7 +724,7 @@ a.link {
 
 .chain li::before {
   content: counter(chain) ". ";
-  color: var(--pmx-turquoise);
+  color: var(--pmx-neon);
 }
 
 /* Aufnahme-Schritte */
@@ -759,8 +759,8 @@ a.link {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--pmx-turquoise);
-  color: var(--pmx-blue-dark);
+  background: var(--pmx-blue-dark);
+  color: var(--pmx-neon);
   font-weight: 800;
 }
 
