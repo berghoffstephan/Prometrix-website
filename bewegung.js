@@ -86,7 +86,7 @@
 
 /* Startseite: stumme Videos der drei Modelle, die je Seitenaufruf genau einmal ablaufen.
    Ab 761 px ein breites Video, darunter eines je Modell; style.css blendet die anderen aus.
-   Bis zum Start zeigen die Grafiken nur dunkle Umrisse wie das erste Bild des Videos.
+   Aus losen Teilen (Chaos) entstehen die Modelle; bis zum Start zeigt das Standbild das Chaos.
    Jedes lädt, wenn es näher kommt, startet erst, wenn es gut zu sehen ist, und bleibt am Ende
    auf dem fertigen Bild stehen. Bei "Bewegung reduzieren", im Datensparmodus oder wenn das
    Video nicht abspielbar ist, sind die Grafiken sofort vollständig zu sehen. */
@@ -178,5 +178,37 @@
     toggle.textContent = stopped ? "Animation abspielen" : "Animation anhalten";
     if (stopped) films.forEach(function (film) { film.pause(); });
     else started.forEach(play);
+  });
+})();
+
+/* Themenfelder: Zeichnungen und Haken bauen sich einmal auf, sobald sie im Bild sind */
+(function () {
+  if (!("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var beobachter = new IntersectionObserver(function (eintraege) {
+    eintraege.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
+      beobachter.unobserve(e.target);
+      setTimeout(function () { e.target.classList.add("an"); }, i * 250);
+    });
+  }, { threshold: 0.6 });
+
+  // Haken: einer nach dem anderen, frühestens wenn die Zeile gut im Bild ist
+  var naechster = 0;
+  var haken = new IntersectionObserver(function (eintraege) {
+    eintraege.filter(function (e) { return e.isIntersecting; }).forEach(function (e) {
+      haken.unobserve(e.target);
+      var jetzt = performance.now();
+      var start = Math.max(jetzt + 200, naechster);
+      naechster = start + 700;
+      setTimeout(function () { e.target.classList.add("an"); }, start - jetzt);
+    });
+  }, { rootMargin: "0px 0px -22% 0px", threshold: 1 });
+
+  document.querySelectorAll(".zeichnung, .haken").forEach(function (el) {
+    el.classList.add("wartet");
+    (el.classList.contains("haken") ? haken : beobachter).observe(el);
+  });
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll(".wartet").forEach(function (el) { el.classList.remove("wartet"); });
   });
 })();

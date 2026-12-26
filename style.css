@@ -446,24 +446,6 @@ section { padding: 96px 0; }
   pointer-events: none;
 }
 
-/* Vor dem Start: nur blasse Umrisse, deckungsgleich mit dem ersten Bild des Videos.
-   --an ist 0 (dunkel) oder 1 (vollständig). */
-.mit-film .model .face-a,
-.mit-film .model .face-b,
-.mit-film .model .face-c,
-.mit-film .line-soft,
-.mit-film .model-text { opacity: var(--an, 1); }
-
-.mit-film .line,
-.mit-film .line-arrow { opacity: calc(0.2 + 0.8 * var(--an, 1)); }
-
-.mit-film .line { stroke-width: calc(1.5px + 1.5px * var(--an, 1)); }
-
-.mit-film .line-arrow { fill-opacity: var(--an, 1); }
-
-.mit-film .loop-node circle { stroke-opacity: calc(0.25 + 0.75 * var(--an, 1)); }
-.mit-film .loop-node text { fill-opacity: calc(0.25 + 0.75 * var(--an, 1)); }
-
 .mit-film .model svg {
   height: auto;
   aspect-ratio: 1052 / 744;
@@ -476,7 +458,10 @@ section { padding: 96px 0; }
     column-gap: 5.424%; /* 64 von 1180 px, wie im Video */
   }
 
-  .mit-film:not(.film-fertig) { --an: 0; }
+  /* Vor dem Start ist schon das Chaos zu sehen (Standbild = erstes Bild des Videos).
+     Spielt das Video nicht, setzt bewegung.js .film-fertig: Dann erscheint die fertige Grafik. */
+  .mit-film:not(.film-fertig) > .models-film { opacity: 1; }
+  .models.mit-film:not(.film-fertig) .model svg { opacity: 0; }
 
   .mit-film .models-film { display: block; }
   .film-laeuft > .models-film { opacity: 1; }
@@ -486,7 +471,8 @@ section { padding: 96px 0; }
 @media (max-width: 760px) {
   .mit-film .model { position: relative; }
 
-  .mit-film .model:not(.film-fertig) { --an: 0; }
+  .mit-film .model:not(.film-fertig) > .model-film { opacity: 1; }
+  .mit-film .model:not(.film-fertig) svg { opacity: 0; }
 
   .mit-film .model svg,
   .mit-film .model-film {
@@ -781,6 +767,98 @@ section { padding: 96px 0; }
 }
 
 .results li:first-child { padding-top: 4px; }
+
+/* Themenfelder: sechs Zeichnungen, die sich beim Hinscrollen einmal hellgrün aufbauen */
+
+.felder {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 72px var(--col-gap);
+}
+
+/* Zeichnung, Überschrift und Liste stehen in jeder Reihe auf gleicher Höhe */
+.feld {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+.feld h3 { margin-top: 28px; font-size: 24px; line-height: 1.3; }
+
+.feld ul { margin-top: 14px; padding: 0; list-style: none; }
+
+.feld li { padding: 7px 0; font-size: 16px; line-height: 1.5; }
+
+.zeichnung {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  padding-bottom: 20px;
+  box-sizing: content-box;
+  overflow: visible;
+}
+
+.feld-bild { border-bottom: 1px solid var(--line-night); }
+
+.umriss path { fill: none; stroke: var(--neon); stroke-width: 1.5; stroke-linejoin: round; opacity: 0.22; }
+
+.zug {
+  fill: none;
+  stroke: var(--neon);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zug.fein { stroke-width: 1.5; stroke-opacity: 0.55; }
+
+.punkt { fill: var(--night); stroke: var(--neon); stroke-width: 3; }
+
+.steiger { fill: var(--neon); }
+
+.haken-liste li { display: flex; gap: 18px; align-items: flex-start; }
+
+.haken { flex: none; width: 26px; height: 26px; margin-top: 2px; overflow: visible; }
+
+.haken circle { fill: none; stroke: var(--line); stroke-width: 2; }
+
+.haken .zug { stroke: var(--green); }
+
+.haken .kreis { stroke-width: 2; }
+
+/* Vor dem Start dunkel, mit .an einmal hellgrün. Ohne JavaScript oder bei
+   "Bewegung reduzieren" fehlt .wartet, dann ist alles sofort fertig zu sehen. */
+.wartet .zug { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+.wartet .flaeche { opacity: 0; }
+.wartet .punkt { stroke: #3d6b78; transform: translate(var(--dx), var(--dy)); }
+.wartet .steiger { fill: #3d6b78; transform: translate(-193px, 104px); }
+
+.wartet.an .zug { animation: zug var(--dur) var(--at) cubic-bezier(0.45, 0.05, 0.4, 1) forwards; }
+.wartet.an .flaeche { animation: flaeche 0.5s var(--at) ease-out forwards; }
+.wartet.an .punkt { animation: platz 0.9s var(--at) cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+.wartet.an .steiger { animation: steigen 2s 0.4s ease-in-out forwards; }
+
+@keyframes zug { 0% { opacity: 1; stroke-dashoffset: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes flaeche { to { opacity: 1; } }
+@keyframes platz { 75% { stroke: #3d6b78; } 100% { stroke: var(--neon); transform: none; } }
+@keyframes steigen {
+  0%, 6% { transform: translate(-193px, 104px); }
+  25%, 31% { transform: translate(-145px, 78px); }
+  50%, 56% { transform: translate(-97px, 52px); }
+  75%, 81% { fill: #3d6b78; transform: translate(-49px, 26px); }
+  100% { fill: var(--neon); transform: none; }
+}
+
+@media (max-width: 980px) { .felder { grid-template-columns: repeat(2, 1fr); gap: 56px 40px; } }
+@media (max-width: 640px) {
+  .felder { grid-template-columns: 1fr; }
+  .zeichnung { max-width: 300px; }
+  .haken-liste li { gap: 14px; }
+}
+
+.themen { border-top: 1px solid var(--line-night); }
 
 /* Über mich */
 
