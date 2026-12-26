@@ -341,6 +341,14 @@ section { padding: 96px 0; }
   stroke-dasharray: 1;
 }
 
+/* LOOP: geschlossene Pfeilspitze am Ringende: Der Kreislauf beginnt von vorne */
+.line-arrow {
+  fill: var(--neon);
+  stroke: var(--neon);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
 .loop-node circle {
   fill: var(--night);
   stroke: var(--neon);
@@ -419,6 +427,77 @@ section { padding: 96px 0; }
   margin-bottom: 24px;
   overflow: visible;
 }
+
+/* Video-Schleifen über den drei Grafiken: ab 761 px eine breite, darunter eine je Modell.
+   bewegung.js setzt .mit-film (Platz) und .film-laeuft (Video sichtbar).
+   Die Grafiken bleiben als Standbild und Klickfläche darunter. */
+.models-film,
+.model-film { display: none; }
+
+.mit-film .models-film,
+.mit-film .model-film {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  mix-blend-mode: lighten; /* Video-Hintergrund ist minimal dunkler: keine Kante sichtbar */
+  pointer-events: none;
+}
+
+.mit-film .model svg {
+  height: auto;
+  aspect-ratio: 1052 / 744;
+  margin-bottom: 72px;
+}
+
+@media (min-width: 761px) {
+  .mit-film {
+    position: relative;
+    column-gap: 5.424%; /* 64 von 1180 px, wie im Video */
+  }
+
+  .mit-film .models-film { display: block; }
+  .film-laeuft > .models-film { opacity: 1; }
+  .models.film-laeuft .model svg { opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  .mit-film .model { position: relative; }
+
+  .mit-film .model svg,
+  .mit-film .model-film {
+    right: 0;
+    width: min(100%, 351px);
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .mit-film .model-film { display: block; }
+  .film-laeuft > .model-film { opacity: 1; }
+  .model.film-laeuft svg { opacity: 0; }
+}
+
+.models-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 28px;
+}
+
+.film-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--on-night);
+  font: inherit;
+  cursor: pointer;
+}
+
+.film-toggle[hidden] { display: none; }
+
+.film-toggle:hover { color: var(--neon); }
 
 .model h3 {
   margin-bottom: 8px;
@@ -1064,6 +1143,8 @@ section { padding: 96px 0; }
   stroke-dashoffset: calc(1 - var(--p));
 }
 
+.bewegt .loop-arrow { opacity: clamp(0, (var(--p) - 0.95) * 20, 1); }
+
 .bewegt .loop-stop { opacity: clamp(0.22, (var(--p) - var(--at)) * 14 + 0.6, 1); }
 
 /* Cube: erst Kanten, dann Raster und Flächen, zuletzt die Maße.
@@ -1195,14 +1276,30 @@ section { padding: 96px 0; }
     gap: 16px 24px;
   }
 
+  /* Das Zielwort steht hier unter dem Pfeil, also zeigt er nach unten */
+  .shifts svg {
+    width: 40px;
+    margin: 0 -12px;
+    transform: rotate(90deg);
+  }
+
   .shifts h3,
   .shifts p { grid-column: 1 / -1; }
 
   .shifts h3 { font-size: min(12vw, 88px); }
 }
 
-/* Tablet hochkant: das House braucht mehr Platz für die Begriffe */
+/* Tablet hochkant: die drei Modelle bleiben nebeneinander, das House braucht mehr Platz für die Begriffe */
 @media (min-width: 761px) and (max-width: 980px) {
+  .models {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5.424%;
+  }
+
+  .model h3 { font-size: 20px; }
+
+  .model-text { font-size: 16px; }
+
   .house { grid-template-columns: minmax(0, 1fr) 72px; }
 
   .house-row,
@@ -1269,8 +1366,6 @@ section { padding: 96px 0; }
   .shifts li { gap: 12px 16px; }
 
   .shifts .from { font-size: 18px; }
-
-  .shifts svg { width: 40px; }
 
   .topic { gap: 16px; }
 

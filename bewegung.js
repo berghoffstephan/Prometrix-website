@@ -68,3 +68,53 @@
   });
   update();
 })();
+
+/* Startseite: stumme Video-Schleifen der drei Modelle.
+   Ab 761 px eine breite Schleife, darunter eine je Modell; style.css blendet die anderen aus.
+   Jede lädt erst, wenn sie näher kommt, und läuft nur, solange sie zu sehen ist.
+   Bei "Bewegung reduzieren", im Datensparmodus oder wenn der Browser das Abspielen
+   ablehnt, bleiben die Grafiken stehen. */
+(function () {
+  var models = document.querySelector(".models");
+  var toggle = document.querySelector(".film-toggle");
+  if (!models || !toggle || !("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+
+  var films = Array.prototype.slice.call(models.querySelectorAll("video"));
+  var visible = [];
+  var stopped = false;
+
+  function play(film) {
+    var started = film.play();
+    if (started) started.catch(function () {});
+  }
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var film = entry.target;
+      visible = visible.filter(function (f) { return f !== film; });
+      if (!entry.isIntersecting) { film.pause(); return; }
+      visible.push(film);
+      if (!stopped) play(film);
+    });
+  }, { rootMargin: "100px 0px" });
+
+  models.classList.add("mit-film");
+
+  films.forEach(function (film) {
+    film.muted = true;
+    film.addEventListener("playing", function () {
+      film.parentNode.classList.add("film-laeuft");
+      toggle.hidden = false;
+    });
+    observer.observe(film);
+  });
+
+  toggle.addEventListener("click", function () {
+    stopped = !stopped;
+    toggle.textContent = stopped ? "Animation abspielen" : "Animation anhalten";
+    if (stopped) films.forEach(function (film) { film.pause(); });
+    else visible.forEach(play);
+  });
+})();

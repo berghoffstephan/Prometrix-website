@@ -52,8 +52,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#14233d">
-  <link rel="stylesheet" href="style.css?v=2026-12-26d">
-  <script src="bewegung.js?v=2026-12-26c" defer></script>
+  <link rel="stylesheet" href="style.css?v=2026-12-26l">
+  <script src="bewegung.js?v=2026-12-26e" defer></script>
 </head>
 <body>
 
@@ -92,12 +92,6 @@
           <img src="images/stephan-berghoff-start.jpg" alt="Porträt von Stephan Berghoff" width="760" height="760" fetchpriority="high">
           <svg viewBox="0 0 500 500" aria-hidden="true">
             <path class="loop-ring" pathLength="1" d="M250 35 A215 215 0 1 1 98 98"/>
-            <g class="loop-node">
-              <circle cx="250" cy="35" r="27"/><text x="250" y="44">L</text>
-              <circle cx="465" cy="250" r="27"/><text x="465" y="259">O</text>
-              <circle cx="250" cy="465" r="27"/><text x="250" y="474">O</text>
-              <circle cx="35" cy="250" r="27"/><text x="35" y="259">P</text>
-            </g>
           </svg>
         </div>
       </figure>
@@ -140,7 +134,12 @@
           <p>Der Cube zeigt, wo der Einkauf steht, das House beschreibt das Zielbild, und LOOP steuert den Weg dorthin.</p>
         </div>
         <div class="models">
+          <video class="models-film" width="2360" height="592" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+            <source src="images/modelle-schleife-tablet.mp4?v=5" type="video/mp4" media="(max-width: 980px)">
+            <source src="images/modelle-schleife.mp4?v=5" type="video/mp4">
+          </video>
           <a class="model" href="/methodik#cube">
+            <video class="model-film" src="images/cube-schleife.mp4?v=5" width="702" height="592" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
             <svg viewBox="0 0 300 256" aria-hidden="true">
               <path class="face-a" d="M50 72 L150 20 L250 72 L150 124 Z"/>
               <path class="face-b" d="M50 72 L150 124 L150 236 L50 184 Z"/>
@@ -154,6 +153,7 @@
             <p>Reifegrad aus drei Perspektiven verstehen.</p>
           </a>
           <a class="model" href="/methodik#house">
+            <video class="model-film" src="images/house-schleife.mp4?v=5" width="702" height="592" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
             <svg viewBox="0 0 300 256" aria-hidden="true">
               <path class="face-a" d="M150 14 L282 82 L18 82 Z"/>
               <path class="line" pathLength="1" d="M150 14 L282 82 L18 82 Z"/>
@@ -176,8 +176,10 @@
             <p>Von der Vision bis zum einzelnen Lieferanten.</p>
           </a>
           <a class="model" href="/methodik#loop">
+            <video class="model-film" src="images/loop-schleife.mp4?v=5" width="702" height="592" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
             <svg viewBox="0 0 300 256" aria-hidden="true">
               <path class="line" pathLength="1" d="M150 36 A92 92 0 1 1 85 63"/>
+              <path class="line-arrow" d="M87.5 70.4 L93.0 55.8 L78.0 60.1 Z"/>
               <g class="loop-node">
                 <circle cx="150" cy="36" r="20"/><text x="150" y="44">L</text>
                 <circle cx="242" cy="128" r="20"/><text x="242" y="136">O</text>
@@ -193,7 +195,10 @@
             <p>Maßnahmen steuern und ihre Wirkung belegen.</p>
           </a>
         </div>
-        <p class="more"><a class="link" href="/methodik">Zur ausführlichen Methodik</a></p>
+        <p class="more models-more">
+          <a class="link" href="/methodik">Zur ausführlichen Methodik</a>
+          <button class="film-toggle" type="button" hidden>Animation anhalten</button>
+        </p>
       </div>
     </section>
 
