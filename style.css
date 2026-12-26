@@ -1055,6 +1055,60 @@ section { padding: 96px 0; }
   html { scroll-behavior: auto; }
 }
 
+/* Bewegung beim Scrollen: bewegung.js setzt --p von 0 bis 1 */
+
+.bewegt .shifts .measure::after { clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0); }
+
+.bewegt .loop-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p));
+}
+
+.bewegt .loop-stop { opacity: clamp(0.22, (var(--p) - var(--at)) * 14 + 0.6, 1); }
+
+/* Cube: erst Kanten, dann Raster und Flächen, zuletzt die Maße.
+   Die Faktoren entsprechen dem längsten Teilstück am Gesamtpfad. */
+.bewegt .cube-figure path {
+  --q: clamp(0, (var(--p) - var(--from)) / var(--span), 1);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--q) * var(--part));
+}
+
+.bewegt .cube-figure .line { --from: 0; --span: 0.45; --part: 0.72; }
+.bewegt .cube-figure .line-soft { --from: 0.35; --span: 0.35; --part: 0.1; }
+.bewegt .cube-figure .cube-dim { --from: 0.7; --span: 0.25; --part: 0.36; }
+
+.bewegt .face-a,
+.bewegt .face-b,
+.bewegt .face-c { opacity: clamp(0, (var(--p) - 0.4) * 3, 1); }
+
+.bewegt .cube-label { opacity: clamp(0, (var(--p) - 0.8) * 5, 1); }
+
+/* House: Dach, Ebenen und Fundament setzen sich nacheinander, die Felder von links nach rechts */
+.bewegt .house-roof,
+.bewegt .house-row,
+.bewegt .house-base {
+  opacity: clamp(0, var(--p) * 1.6, 1);
+  transform: translateY(calc((1 - var(--p)) * 32px));
+}
+
+.bewegt .house-cells span,
+.bewegt .chain li {
+  --i: 0;
+  opacity: clamp(0, (var(--p) - 0.25 - var(--i) * 0.13) * 5, 1);
+}
+
+.bewegt .house-cells :nth-child(2),
+.bewegt .chain :nth-child(2) { --i: 1; }
+.bewegt .house-cells :nth-child(3),
+.bewegt .chain :nth-child(3) { --i: 2; }
+.bewegt .house-cells :nth-child(4),
+.bewegt .chain :nth-child(4) { --i: 3; }
+.bewegt .house-cells :nth-child(5),
+.bewegt .chain :nth-child(5) { --i: 4; }
+
+.bewegt .house-pillar { clip-path: inset(0 0 calc((1 - var(--p)) * 100%) 0 round var(--radius)); }
+
 @keyframes draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
