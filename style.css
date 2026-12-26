@@ -428,7 +428,7 @@ section { padding: 96px 0; }
   overflow: visible;
 }
 
-/* Video-Schleifen über den drei Grafiken: ab 761 px eine breite, darunter eine je Modell.
+/* Videos über den drei Grafiken: ab 761 px eine breite, darunter eine je Modell.
    bewegung.js setzt .mit-film (Platz) und .film-laeuft (Video sichtbar).
    Die Grafiken bleiben als Standbild und Klickfläche darunter. */
 .models-film,
@@ -446,6 +446,24 @@ section { padding: 96px 0; }
   pointer-events: none;
 }
 
+/* Vor dem Start: nur blasse Umrisse, deckungsgleich mit dem ersten Bild des Videos.
+   --an ist 0 (dunkel) oder 1 (vollständig). */
+.mit-film .model .face-a,
+.mit-film .model .face-b,
+.mit-film .model .face-c,
+.mit-film .line-soft,
+.mit-film .model-text { opacity: var(--an, 1); }
+
+.mit-film .line,
+.mit-film .line-arrow { opacity: calc(0.2 + 0.8 * var(--an, 1)); }
+
+.mit-film .line { stroke-width: calc(1.5px + 1.5px * var(--an, 1)); }
+
+.mit-film .line-arrow { fill-opacity: var(--an, 1); }
+
+.mit-film .loop-node circle { stroke-opacity: calc(0.25 + 0.75 * var(--an, 1)); }
+.mit-film .loop-node text { fill-opacity: calc(0.25 + 0.75 * var(--an, 1)); }
+
 .mit-film .model svg {
   height: auto;
   aspect-ratio: 1052 / 744;
@@ -458,6 +476,8 @@ section { padding: 96px 0; }
     column-gap: 5.424%; /* 64 von 1180 px, wie im Video */
   }
 
+  .mit-film:not(.film-fertig) { --an: 0; }
+
   .mit-film .models-film { display: block; }
   .film-laeuft > .models-film { opacity: 1; }
   .models.film-laeuft .model svg { opacity: 0; }
@@ -465,6 +485,8 @@ section { padding: 96px 0; }
 
 @media (max-width: 760px) {
   .mit-film .model { position: relative; }
+
+  .mit-film .model:not(.film-fertig) { --an: 0; }
 
   .mit-film .model svg,
   .mit-film .model-film {

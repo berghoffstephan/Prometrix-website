@@ -86,9 +86,10 @@
 
 /* Startseite: stumme Videos der drei Modelle, die je Seitenaufruf genau einmal ablaufen.
    Ab 761 px ein breites Video, darunter eines je Modell; style.css blendet die anderen aus.
+   Bis zum Start zeigen die Grafiken nur dunkle Umrisse wie das erste Bild des Videos.
    Jedes lädt, wenn es näher kommt, startet erst, wenn es gut zu sehen ist, und bleibt am Ende
-   auf dem fertigen Bild stehen. Bei "Bewegung reduzieren", im Datensparmodus oder wenn der
-   Browser das Abspielen ablehnt, bleiben die Grafiken stehen. */
+   auf dem fertigen Bild stehen. Bei "Bewegung reduzieren", im Datensparmodus oder wenn das
+   Video nicht abspielbar ist, sind die Grafiken sofort vollständig zu sehen. */
 (function () {
   var models = document.querySelector(".models");
   var toggle = document.querySelector(".film-toggle");
@@ -103,7 +104,14 @@
 
   function play(film) {
     var promise = film.play();
-    if (promise) promise.catch(function () {});
+    // Ein Abbruch durch Anhalten oder Wegscrollen (AbortError) ist kein Fehler
+    if (promise) promise.catch(function (error) {
+      if (error.name !== "AbortError") finish(film);
+    });
+    // Kommt das Video nicht, soll die Grafik nicht dunkel bleiben
+    setTimeout(function () {
+      if (film.readyState < 3 && !film.currentTime) { finish(film); film.pause(); }
+    }, 5000);
   }
 
   // Der Knopf behält seinen Platz, damit darunter nichts springt
@@ -134,10 +142,18 @@
     });
   }, { threshold: [0, 0.6] });
 
-  function finish(film) {
+  function retire(film) {
     leave(film);
     observer.unobserve(film);
     loader.unobserve(film);
+    film.parentNode.classList.add("film-fertig");
+  }
+
+  // Nach einer Drehung des Geräts soll die andere Fassung nicht erneut starten
+  function finish(film) {
+    if (film === wide) films.forEach(retire);
+    else { retire(film); retire(wide); }
+    if (!started.length) showToggle(false);
   }
 
   models.classList.add("mit-film");
@@ -148,14 +164,13 @@
       film.parentNode.classList.add("film-laeuft");
       showToggle(true);
     });
-    film.addEventListener("ended", function () {
-      // Nach einer Drehung des Geräts soll die andere Fassung nicht erneut starten
-      if (film === wide) films.forEach(finish);
-      else { finish(film); finish(wide); }
-      if (!started.length) showToggle(false);
-    });
+    film.addEventListener("ended", function () { finish(film); });
     loader.observe(film);
     observer.observe(film);
+  });
+
+  window.addEventListener("beforeprint", function () {
+    films.forEach(function (film) { film.parentNode.classList.add("film-fertig"); });
   });
 
   toggle.addEventListener("click", function () {
