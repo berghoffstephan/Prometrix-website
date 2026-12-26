@@ -84,9 +84,7 @@
   update();
 })();
 
-/* Startseite: stumme Videos der drei Modelle, die genau einmal ablaufen.
-   Nur beim ersten Laden der Website: nicht nach Neuladen, Zurück oder dem Wechsel von einer
-   eigenen Unterseite. Das wird ohne Cookie und ohne Speicher im Browser erkannt.
+/* Startseite: stumme Videos der drei Modelle, die je Seitenaufruf genau einmal ablaufen.
    Ab 761 px ein breites Video, darunter eines je Modell; style.css blendet die anderen aus.
    Jedes lädt, wenn es näher kommt, startet erst, wenn es gut zu sehen ist, und bleibt am Ende
    auf dem fertigen Bild stehen. Bei "Bewegung reduzieren", im Datensparmodus oder wenn der
@@ -97,10 +95,6 @@
   if (!models || !toggle || !("IntersectionObserver" in window)) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (navigator.connection && navigator.connection.saveData) return;
-
-  var visit = performance.getEntriesByType("navigation")[0];
-  if (visit && (visit.type === "reload" || visit.type === "back_forward")) return;
-  if (document.referrer.indexOf(location.origin + "/") === 0) return;
 
   var wide = models.querySelector(".models-film");
   var films = Array.prototype.slice.call(models.querySelectorAll("video"));
