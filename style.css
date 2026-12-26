@@ -657,8 +657,45 @@ section { padding: 96px 0; }
   height: 100%;
   object-fit: cover;
   object-position: 100% 20%;
+}
+
+.hero-bild {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, transparent 8%, rgba(0, 0, 0, 0.45) 42%, #000 56%);
   mask-image: linear-gradient(to right, transparent 8%, rgba(0, 0, 0, 0.45) 42%, #000 56%);
+}
+
+/* Methodik-Einstieg: Der Kreis auf der Glaswand zeichnet sich beim Aufrufen einmal.
+   Lage und Breite entsprechen object-fit und object-position des Fotos. */
+.kreis-zeichnen { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kreis-zeichnen {
+    display: block;
+    position: absolute;
+    top: 20%;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 1344 / 756;
+    transform: translateY(-20%);
+    pointer-events: none;
+    animation: kreis-fertig 0.2s 3.4s linear forwards;
+  }
+
+  .kreis-zeichnen path {
+    fill: none;
+    stroke: #000;
+    stroke-width: 76;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    animation: draw 2.6s 0.8s cubic-bezier(0.45, 0.05, 0.4, 1) both;
+  }
+}
+
+@keyframes kreis-fertig {
+  to { opacity: 0; visibility: hidden; }
 }
 
 .page-nav {
@@ -1221,8 +1258,17 @@ section { padding: 96px 0; }
     height: auto;
     aspect-ratio: 16 / 9;
     object-position: 88% 50%;
+  }
+
+  .hero-bild {
+    height: auto;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+
+  .kreis-zeichnen {
+    top: 50%;
+    transform: translateY(-50%);
   }
 }
 
@@ -1316,6 +1362,13 @@ section { padding: 96px 0; }
 
 @media (max-width: 760px) {
   .hero-photo img { aspect-ratio: 4 / 3; }
+
+  /* 4:3-Ausschnitt: Das Foto ist hier ein Drittel breiter als sein Rahmen */
+  .kreis-zeichnen {
+    left: 88%;
+    width: 133.34%;
+    transform: translate(-88%, -50%);
+  }
 
   h1, h2, h3 {
     hyphens: auto;

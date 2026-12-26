@@ -48,8 +48,9 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#14233d">
-  <link rel="stylesheet" href="style.css?v=2026-12-26l">
-  <script src="bewegung.js?v=2026-12-26e" defer></script>
+  <link rel="preload" as="image" href="images/methodik-glaswand-ohne-kreis.webp" type="image/webp" media="(prefers-reduced-motion: no-preference)">
+  <link rel="stylesheet" href="style.css?v=2026-12-26m">
+  <script src="bewegung.js?v=2026-12-26g" defer></script>
 </head>
 <body>
 
@@ -83,7 +84,17 @@
       </nav>
     </div>
     <figure class="hero-photo">
-      <img src="images/methodik-loop-glaswand.jpg" alt="Stephan Berghoff zeichnet einen offenen, grün leuchtenden LOOP-Kreis auf eine Glaswand" width="1344" height="756" fetchpriority="high">
+      <div class="hero-bild">
+        <img src="images/methodik-loop-glaswand.jpg" alt="Stephan Berghoff zeichnet einen offenen, grün leuchtenden LOOP-Kreis auf eine Glaswand" width="1344" height="756" fetchpriority="high">
+        <!-- Verdeckt den Kreis im Foto und gibt ihn entlang der Linie frei; danach ist das Foto unverändert zu sehen -->
+        <svg class="kreis-zeichnen" viewBox="0 0 1344 756" aria-hidden="true">
+          <mask id="kreis-maske" maskUnits="userSpaceOnUse" x="570" y="100" width="320" height="500">
+            <rect x="570" y="100" width="320" height="500" fill="#fff"/>
+            <path pathLength="1" d="M845 392 A113 200 0 1 1 802 178"/>
+          </mask>
+          <image href="images/methodik-glaswand-ohne-kreis.webp" x="570" y="100" width="320" height="500" mask="url(#kreis-maske)"/>
+        </svg>
+      </div>
       <figcaption>KI-Bild</figcaption>
     </figure>
   </section>

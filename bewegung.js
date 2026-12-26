@@ -1,4 +1,5 @@
-/* Grafiken bauen sich beim Scrollen auf.
+/* Grafiken bauen sich auf: auf der Methodik-Seite von selbst, sobald sie im Bild sind,
+   auf den anderen Seiten mit dem Scrollen. Jede nur einmal je Seitenaufruf.
    Setzt je Grafik den Fortschritt --p (0 bis 1); das Aussehen steht in style.css unter ".bewegt".
    Ohne JavaScript oder bei "Bewegung reduzieren" ist alles sofort vollständig sichtbar. */
 (function () {
@@ -16,32 +17,40 @@
   }
 
   add(".shifts .measure", 0.88, 0.45);
-  // Große Grafiken: fertig, sobald sie ganz im Bild sind, spätestens in der Bildmitte
-  function addWhole(selector) {
+  add(":not(.days) > .scale", 0.9, 0.5);
+
+  // Methodik: startet, sobald 60 % zu sehen sind, und läuft dann in "duration" ms ab.
+  // Was gleichzeitig ins Bild kommt, setzt sich in Seitenreihenfolge nacheinander (House).
+  var timed = [];
+  var lastStart = -Infinity;
+
+  function addTimed(selector, duration) {
     document.querySelectorAll(selector).forEach(function (el) {
-      items.push({ el: el, now: 0, goal: 0, measure: function (h) {
-        var box = el.getBoundingClientRect();
-        var start = 0.92 * h;
-        var end = Math.min(0.58 * h, Math.max(0.46 * h, 0.97 * h - box.height));
-        return (start - box.top) / (start - end);
-      } });
+      timed.push({ el: el, duration: duration, seen: false, start: null, done: false });
     });
   }
 
-  addWhole(".loop-diagram");
-  addWhole(".cube-figure");
-  addWhole(".house-pillar");
-  add(".house-roof, .house-row, .house-base", 0.98, 0.74);
-  add(".scale", 0.9, 0.5);
+  addTimed(".loop-diagram", 3200);
+  addTimed(".cube-figure", 3200);
+  addTimed(".house-roof, .house-row, .house-pillar, .house-base", 1100);
+  addTimed(".days .scale", 1600);
 
-  if (!items.length) return;
-  items.forEach(function (i) { i.el.style.setProperty("--p", 0); });
+  if (!items.length && !timed.length) return;
+  items.concat(timed).forEach(function (i) { i.el.style.setProperty("--p", 0); });
   document.documentElement.classList.add("bewegt");
 
   var running = false;
 
-  function frame() {
+  function frame(time) {
     running = false;
+    timed.forEach(function (t) {
+      if (!t.seen || t.done) return;
+      if (t.start === null) t.start = lastStart = Math.max(time, lastStart + 450);
+      var x = Math.min(1, Math.max(0, (time - t.start) / t.duration));
+      t.done = x === 1;
+      t.el.style.setProperty("--p", ((1 - Math.cos(Math.PI * x)) / 2).toFixed(4));
+      running = running || !t.done;
+    });
     items.forEach(function (i) {
       if (i.now === i.goal) return;
       i.now += (i.goal - i.now) * 0.35;
@@ -58,6 +67,12 @@
     items.forEach(function (i) {
       if (i.goal < 1) i.goal = Math.max(i.goal, Math.min(1, i.measure(h)));
     });
+    timed.forEach(function (t) {
+      if (t.seen) return;
+      var box = t.el.getBoundingClientRect();
+      var shown = Math.min(box.bottom, h) - Math.max(box.top, 0);
+      t.seen = box.height > 0 && shown >= 0.6 * Math.min(box.height, h);
+    });
     if (!running) { running = true; requestAnimationFrame(frame); }
   }
 
@@ -69,11 +84,13 @@
   update();
 })();
 
-/* Startseite: stumme Video-Schleifen der drei Modelle.
-   Ab 761 px eine breite Schleife, darunter eine je Modell; style.css blendet die anderen aus.
-   Jede lädt erst, wenn sie näher kommt, und läuft nur, solange sie zu sehen ist.
-   Bei "Bewegung reduzieren", im Datensparmodus oder wenn der Browser das Abspielen
-   ablehnt, bleiben die Grafiken stehen. */
+/* Startseite: stumme Videos der drei Modelle, die genau einmal ablaufen.
+   Nur beim ersten Laden der Website: nicht nach Neuladen, Zurück oder dem Wechsel von einer
+   eigenen Unterseite. Das wird ohne Cookie und ohne Speicher im Browser erkannt.
+   Ab 761 px ein breites Video, darunter eines je Modell; style.css blendet die anderen aus.
+   Jedes lädt, wenn es näher kommt, startet erst, wenn es gut zu sehen ist, und bleibt am Ende
+   auf dem fertigen Bild stehen. Bei "Bewegung reduzieren", im Datensparmodus oder wenn der
+   Browser das Abspielen ablehnt, bleiben die Grafiken stehen. */
 (function () {
   var models = document.querySelector(".models");
   var toggle = document.querySelector(".film-toggle");
@@ -81,24 +98,53 @@
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (navigator.connection && navigator.connection.saveData) return;
 
+  var visit = performance.getEntriesByType("navigation")[0];
+  if (visit && (visit.type === "reload" || visit.type === "back_forward")) return;
+  if (document.referrer.indexOf(location.origin + "/") === 0) return;
+
+  var wide = models.querySelector(".models-film");
   var films = Array.prototype.slice.call(models.querySelectorAll("video"));
-  var visible = [];
+  var started = []; // im Bild und noch nicht zu Ende
   var stopped = false;
 
   function play(film) {
-    var started = film.play();
-    if (started) started.catch(function () {});
+    var promise = film.play();
+    if (promise) promise.catch(function () {});
   }
+
+  // Der Knopf behält seinen Platz, damit darunter nichts springt
+  function showToggle(show) {
+    if (show) toggle.hidden = false;
+    toggle.style.visibility = show ? "" : "hidden";
+  }
+
+  function leave(film) {
+    started = started.filter(function (f) { return f !== film; });
+  }
+
+  var loader = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.preload = "auto";
+      loader.unobserve(entry.target);
+    });
+  }, { rootMargin: "600px 0px" });
 
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       var film = entry.target;
-      visible = visible.filter(function (f) { return f !== film; });
-      if (!entry.isIntersecting) { film.pause(); return; }
-      visible.push(film);
+      if (!entry.isIntersecting) { leave(film); film.pause(); return; }
+      if (entry.intersectionRatio < 0.6 || started.indexOf(film) >= 0) return;
+      started.push(film);
       if (!stopped) play(film);
     });
-  }, { rootMargin: "100px 0px" });
+  }, { threshold: [0, 0.6] });
+
+  function finish(film) {
+    leave(film);
+    observer.unobserve(film);
+    loader.unobserve(film);
+  }
 
   models.classList.add("mit-film");
 
@@ -106,8 +152,15 @@
     film.muted = true;
     film.addEventListener("playing", function () {
       film.parentNode.classList.add("film-laeuft");
-      toggle.hidden = false;
+      showToggle(true);
     });
+    film.addEventListener("ended", function () {
+      // Nach einer Drehung des Geräts soll die andere Fassung nicht erneut starten
+      if (film === wide) films.forEach(finish);
+      else { finish(film); finish(wide); }
+      if (!started.length) showToggle(false);
+    });
+    loader.observe(film);
     observer.observe(film);
   });
 
@@ -115,6 +168,6 @@
     stopped = !stopped;
     toggle.textContent = stopped ? "Animation abspielen" : "Animation anhalten";
     if (stopped) films.forEach(function (film) { film.pause(); });
-    else visible.forEach(play);
+    else started.forEach(play);
   });
 })();
