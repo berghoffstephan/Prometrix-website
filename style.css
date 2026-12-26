@@ -565,7 +565,7 @@ section { padding: 96px 0; }
   z-index: 1;
 }
 
-.hero-wide .container > * { max-width: 580px; }
+.hero-wide .container > * { max-width: 470px; }
 
 .hero-photo {
   position: absolute;
@@ -1119,6 +1119,27 @@ section { padding: 96px 0; }
   to { clip-path: inset(0); }
 }
 
+/* Methodik-Einstieg: Bild unter den Text, bevor der Ring hinter die Schrift gerät */
+@media (max-width: 1120px) {
+  .hero-wide { padding-bottom: 0; }
+
+  .hero-wide .container > * { max-width: 640px; }
+
+  .hero-photo {
+    position: relative;
+    width: 100%;
+    margin-top: 40px;
+  }
+
+  .hero-photo img {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-position: 88% 50%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 @media (max-width: 980px) {
   section { padding: 72px 0; }
 
@@ -1162,24 +1183,6 @@ section { padding: 96px 0; }
 
   .cube-figure { max-width: 520px; }
 
-  .hero-wide { padding-bottom: 0; }
-
-  .hero-wide .container > * { max-width: 640px; }
-
-  .hero-photo {
-    position: relative;
-    width: 100%;
-    margin-top: 40px;
-  }
-
-  .hero-photo img {
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-position: 88% 50%;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
   .shifts { gap: 64px; }
 
   .shifts li {
@@ -1210,6 +1213,8 @@ section { padding: 96px 0; }
 }
 
 @media (max-width: 760px) {
+  .hero-photo img { aspect-ratio: 4 / 3; }
+
   h1, h2, h3 {
     hyphens: auto;
     overflow-wrap: break-word;
