@@ -1109,6 +1109,11 @@ section { padding: 96px 0; }
 
 .bewegt .house-pillar { clip-path: inset(0 0 calc((1 - var(--p)) * 100%) 0 round var(--radius)); }
 
+/* 100 Tage: Die Linie läuft von Tag 1 nach rechts, "Tag 100" erscheint, wenn sie ankommt */
+.bewegt .days i { clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0); }
+
+.bewegt .days b:last-child { opacity: clamp(0.25, (var(--p) - 0.85) * 7, 1); }
+
 @keyframes draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }

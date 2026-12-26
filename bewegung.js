@@ -32,6 +32,7 @@
   addWhole(".cube-figure");
   addWhole(".house-pillar");
   add(".house-roof, .house-row, .house-base", 0.98, 0.74);
+  add(".days", 0.9, 0.5);
 
   if (!items.length) return;
   items.forEach(function (i) { i.el.style.setProperty("--p", 0); });
