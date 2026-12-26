@@ -1121,7 +1121,7 @@ section { padding: 96px 0; }
 
 /* Methodik-Einstieg: Bild unter den Text, bevor der Ring hinter die Schrift gerät */
 @media (max-width: 1120px) {
-  .hero-wide { padding-bottom: 0; }
+  .page-hero.hero-wide { padding-bottom: 0; }
 
   .hero-wide .container > * { max-width: 640px; }
 
