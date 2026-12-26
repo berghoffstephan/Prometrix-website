@@ -16,22 +16,22 @@
   }
 
   add(".shifts .measure", 0.88, 0.45);
-  add(".cube-figure", 0.8, 0.2);
-  add(".house-roof, .house-row, .house-base", 0.95, 0.6);
-  add(".house-pillar", 0.9, 0.45);
-
-  // LOOP: am Computer folgt der Ring den vier Schritten daneben, auf schmalen Geräten seiner eigenen Position
-  var ring = document.querySelector(".loop-diagram");
-  var steps = document.querySelector(".loop-steps");
-  if (ring && steps) {
-    items.push({ el: ring, now: 0, goal: 0, measure: function (h) {
-      if (window.innerWidth <= 980) {
-        return (0.8 * h - ring.getBoundingClientRect().top) / (0.65 * h);
-      }
-      var box = steps.getBoundingClientRect();
-      return (0.65 * h - box.top) / box.height;
-    } });
+  // Große Grafiken: fertig, sobald sie ganz im Bild sind, spätestens in der Bildmitte
+  function addWhole(selector) {
+    document.querySelectorAll(selector).forEach(function (el) {
+      items.push({ el: el, now: 0, goal: 0, measure: function (h) {
+        var box = el.getBoundingClientRect();
+        var start = 0.92 * h;
+        var end = Math.min(0.58 * h, Math.max(0.46 * h, 0.97 * h - box.height));
+        return (start - box.top) / (start - end);
+      } });
+    });
   }
+
+  addWhole(".loop-diagram");
+  addWhole(".cube-figure");
+  addWhole(".house-pillar");
+  add(".house-roof, .house-row, .house-base", 0.98, 0.74);
 
   if (!items.length) return;
   items.forEach(function (i) { i.el.style.setProperty("--p", 0); });
@@ -43,8 +43,8 @@
     running = false;
     items.forEach(function (i) {
       if (i.now === i.goal) return;
-      i.now += (i.goal - i.now) * 0.14;
-      if (i.goal - i.now < 0.002) i.now = i.goal;
+      i.now += (i.goal - i.now) * 0.35;
+      if (i.goal - i.now < 0.004) i.now = i.goal;
       i.el.style.setProperty("--p", i.now.toFixed(4));
       running = running || i.now !== i.goal;
     });
