@@ -356,23 +356,23 @@ section { padding: 96px 0; }
 /* Ausgangslage und Ziel */
 
 .shifts {
+  display: grid;
+  gap: 72px;
   padding: 0;
   list-style: none;
-  border-top: 2px solid var(--night);
 }
 
 .shifts li {
   display: grid;
-  grid-template-columns: 1fr 56px 0.8fr 1.6fr;
-  gap: 24px;
+  grid-template-columns: 300px 56px 1fr;
+  gap: 24px 32px;
   align-items: center;
-  padding: 28px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .shifts .from {
   color: var(--muted);
-  font-size: 18px;
+  font-size: 20px;
+  line-height: 1.4;
 }
 
 .shifts svg {
@@ -384,7 +384,20 @@ section { padding: 96px 0; }
   stroke-linejoin: round;
 }
 
-.shifts h3 { font-size: 26px; }
+/* Gleiche Größe und Maßlinie wie "messbar" im Einstieg */
+.shifts h3 {
+  font-size: clamp(46px, 7vw, 88px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.shifts .measure::after { --dim: var(--green); }
+
+.shifts p {
+  grid-column: 3;
+  max-width: 520px;
+  font-size: 19px;
+}
 
 /* Startseite: die drei Modelle */
 
@@ -1113,9 +1126,17 @@ section { padding: 96px 0; }
     mask-image: none;
   }
 
-  .shifts li { grid-template-columns: 1fr 56px 1fr; }
+  .shifts { gap: 64px; }
 
+  .shifts li {
+    grid-template-columns: auto 1fr;
+    gap: 16px 24px;
+  }
+
+  .shifts h3,
   .shifts p { grid-column: 1 / -1; }
+
+  .shifts h3 { font-size: min(12vw, 88px); }
 }
 
 /* Tablet hochkant: das House braucht mehr Platz für die Begriffe */
@@ -1179,15 +1200,13 @@ section { padding: 96px 0; }
 
   .questions td { padding: 0 0 20px; }
 
-  .shifts li {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
+  .shifts { gap: 56px; }
 
-  .shifts svg {
-    width: 40px;
-    transform: rotate(90deg);
-  }
+  .shifts li { gap: 12px 16px; }
+
+  .shifts .from { font-size: 18px; }
+
+  .shifts svg { width: 40px; }
 
   .topic { gap: 16px; }
 
