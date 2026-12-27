@@ -1,32 +1,18 @@
-/* Grafiken bauen sich auf: auf der Methodik-Seite von selbst, sobald sie im Bild sind,
-   auf den anderen Seiten mit dem Scrollen. Jede nur einmal je Seitenaufruf.
+/* Grafiken bauen sich auf: von selbst, sobald sie gut im Bild sind. Jede nur einmal je Seitenaufruf.
    Setzt je Grafik den Fortschritt --p (0 bis 1); das Aussehen steht in style.css unter ".bewegt".
    Ohne JavaScript oder bei "Bewegung reduzieren" ist alles sofort vollständig sichtbar. */
 (function () {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  var items = [];
-
-  // Fortschritt läuft, während die Oberkante von "from" nach "to" wandert (Anteil der Fensterhöhe)
-  function add(selector, from, to) {
-    document.querySelectorAll(selector).forEach(function (el) {
-      items.push({ el: el, now: 0, goal: 0, measure: function (h) {
-        return (from * h - el.getBoundingClientRect().top) / ((from - to) * h);
-      } });
-    });
-  }
-
-  add(".shifts .measure", 0.88, 0.45);
-  add(":not(.days) > .scale", 0.9, 0.5);
-
-  // Methodik: startet, sobald 60 % zu sehen sind, und läuft dann in "duration" ms ab.
+  // Startet, sobald 60 % zu sehen sind, und läuft dann in "duration" ms ab.
+  // "whole": erst, wenn auch die Unterkante im Bild ist, denn dort sitzt bei den Balken die Linie.
   // Was gleichzeitig ins Bild kommt, setzt sich in Seitenreihenfolge nacheinander (House).
   var timed = [];
   var lastStart = -Infinity;
 
-  function addTimed(selector, duration) {
+  function addTimed(selector, duration, whole) {
     document.querySelectorAll(selector).forEach(function (el) {
-      timed.push({ el: el, duration: duration, seen: false, start: null, done: false });
+      timed.push({ el: el, duration: duration, whole: whole, seen: false, start: null, done: false });
     });
   }
 
@@ -34,9 +20,11 @@
   addTimed(".cube-figure", 3200);
   addTimed(".house-roof, .house-row, .house-pillar, .house-base", 1100);
   addTimed(".days .scale", 1600);
+  addTimed(":not(.days) > .scale", 1200, true); // Über mich: Balken der Stationen
+  addTimed(".shifts .measure", 1200, true); // Startseite: Faktenbasiert, Strukturiert, Wirksam
 
-  if (!items.length && !timed.length) return;
-  items.concat(timed).forEach(function (i) { i.el.style.setProperty("--p", 0); });
+  if (!timed.length) return;
+  timed.forEach(function (i) { i.el.style.setProperty("--p", 0); });
   document.documentElement.classList.add("bewegt");
 
   var running = false;
@@ -51,27 +39,17 @@
       t.el.style.setProperty("--p", ((1 - Math.cos(Math.PI * x)) / 2).toFixed(4));
       running = running || !t.done;
     });
-    items.forEach(function (i) {
-      if (i.now === i.goal) return;
-      i.now += (i.goal - i.now) * 0.35;
-      if (i.goal - i.now < 0.004) i.now = i.goal;
-      i.el.style.setProperty("--p", i.now.toFixed(4));
-      running = running || i.now !== i.goal;
-    });
     if (running) requestAnimationFrame(frame);
   }
 
   // Was einmal aufgebaut ist, bleibt stehen, auch beim Zurückscrollen
   function update() {
     var h = window.innerHeight;
-    items.forEach(function (i) {
-      if (i.goal < 1) i.goal = Math.max(i.goal, Math.min(1, i.measure(h)));
-    });
     timed.forEach(function (t) {
       if (t.seen) return;
       var box = t.el.getBoundingClientRect();
       var shown = Math.min(box.bottom, h) - Math.max(box.top, 0);
-      t.seen = box.height > 0 && shown >= 0.6 * Math.min(box.height, h);
+      t.seen = box.height > 0 && (!t.whole || box.bottom <= h) && shown >= 0.6 * Math.min(box.height, h);
     });
     if (!running) { running = true; requestAnimationFrame(frame); }
   }
@@ -181,7 +159,8 @@
   });
 })();
 
-/* Themenfelder: Zeichnungen und Haken bauen sich einmal auf, sobald sie im Bild sind */
+/* Themenfelder: Zeichnungen und Haken bauen sich einmal auf, sobald sie im Bild sind,
+   ebenso die vier Symbole auf der Startseite */
 (function () {
   if (!("IntersectionObserver" in window)) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -192,21 +171,27 @@
     });
   }, { threshold: 0.6 });
 
-  // Haken: einer nach dem anderen, frühestens wenn die Zeile gut im Bild ist
-  var naechster = 0;
-  var haken = new IntersectionObserver(function (eintraege) {
-    eintraege.filter(function (e) { return e.isIntersecting; }).forEach(function (e) {
-      haken.unobserve(e.target);
-      var jetzt = performance.now();
-      var start = Math.max(jetzt + 200, naechster);
-      naechster = start + 700;
-      setTimeout(function () { e.target.classList.add("an"); }, start - jetzt);
-    });
-  }, { rootMargin: "0px 0px -22% 0px", threshold: 1 });
+  // Einer nach dem anderen, frühestens wenn das Element ganz und "abstand" über dem Rand steht
+  function reihe(abstand, takt) {
+    var naechster = 0;
+    var waechter = new IntersectionObserver(function (eintraege) {
+      eintraege.filter(function (e) { return e.isIntersecting; }).forEach(function (e) {
+        waechter.unobserve(e.target);
+        var jetzt = performance.now();
+        var start = Math.max(jetzt + 200, naechster);
+        naechster = start + takt;
+        setTimeout(function () { e.target.classList.add("an"); }, start - jetzt);
+      });
+    }, { rootMargin: "0px 0px -" + abstand + " 0px", threshold: 1 });
+    return waechter;
+  }
 
-  document.querySelectorAll(".zeichnung, .haken").forEach(function (el) {
+  var haken = reihe("22%", 700);
+  var symbole = reihe("0%", 450);
+
+  document.querySelectorAll(".zeichnung, .haken, .topic svg").forEach(function (el) {
     el.classList.add("wartet");
-    (el.classList.contains("haken") ? haken : beobachter).observe(el);
+    (el.classList.contains("zeichnung") ? beobachter : el.classList.contains("haken") ? haken : symbole).observe(el);
   });
   window.addEventListener("beforeprint", function () {
     document.querySelectorAll(".wartet").forEach(function (el) { el.classList.remove("wartet"); });

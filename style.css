@@ -567,6 +567,15 @@ section { padding: 96px 0; }
   stroke-linejoin: round;
 }
 
+/* Startseite: Die Symbole zeichnen sich beim Hinscrollen einmal, Teilstück für Teilstück.
+   .wartet und .an setzt bewegung.js, der Ablauf "zug" steht bei den Themenfeldern. */
+.topic .wartet path { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+.topic .wartet.an path { animation: zug 0.7s calc(var(--i, 0) * 0.22s) cubic-bezier(0.45, 0.05, 0.4, 1) forwards; }
+.topic path:nth-child(2) { --i: 1; }
+.topic path:nth-child(3) { --i: 2; }
+.topic path:nth-child(4) { --i: 3; }
+.topic path:nth-child(5) { --i: 4; }
+
 .topic h3 {
   margin-bottom: 8px;
   font-size: 22px;
@@ -602,12 +611,12 @@ section { padding: 96px 0; }
   position: absolute;
   right: 12px;
   bottom: 12px;
-  padding: 0 6px;
+  padding: 0 4px;
   border-radius: 4px;
   background: rgba(7, 13, 22, 0.78);
   color: var(--white);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: 6pt;
+  line-height: 1.5;
 }
 
 .closing h2 { max-width: 760px; }
@@ -1277,7 +1286,7 @@ section { padding: 96px 0; }
   html { scroll-behavior: auto; }
 }
 
-/* Bewegung beim Scrollen: bewegung.js setzt --p von 0 bis 1 */
+/* Grafiken, die sich im Bild aufbauen: bewegung.js setzt --p von 0 bis 1 */
 
 .bewegt .shifts .measure::after { clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0); }
 
