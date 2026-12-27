@@ -212,3 +212,29 @@
     document.querySelectorAll(".wartet").forEach(function (el) { el.classList.remove("wartet"); });
   });
 })();
+
+/* Kreis um das Porträt (Start) und auf der Glaswand (Methodik): Er zeichnet sich beim Laden.
+   Ist das Bild dann noch nicht zu sehen, etwa am Handy, beginnt er erst beim Hinscrollen. */
+(function () {
+  if (!("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      setTimeout(function () { entry.target.classList.remove("kreis-wartet"); }, 250);
+    });
+  }, { threshold: 0.6 });
+
+  document.querySelectorAll(".portrait-loop, .hero-bild").forEach(function (el) {
+    var box = el.getBoundingClientRect();
+    if (window.innerHeight - box.top >= 0.6 * box.height) return;
+    el.classList.add("kreis-wartet");
+    observer.observe(el);
+  });
+
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll(".kreis-wartet").forEach(function (el) { el.classList.remove("kreis-wartet"); });
+  });
+})();

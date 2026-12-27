@@ -1267,6 +1267,12 @@ section { padding: 96px 0; }
   .start-hero .measure::after { animation: extend 0.9s 0.5s var(--ease) both; }
 }
 
+/* Kreise um Porträt und auf der Glaswand: Stehen sie beim Laden noch unter dem Bildrand (Handy),
+   hält bewegung.js sie zurück, bis man hinscrollt */
+.kreis-wartet .loop-ring { animation: none; visibility: hidden; }
+.kreis-wartet .kreis-zeichnen,
+.kreis-wartet .kreis-zeichnen path { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
