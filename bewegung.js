@@ -171,8 +171,8 @@
     });
   }, { threshold: 0.6 });
 
-  // Einer nach dem anderen, frühestens wenn das Element ganz und "abstand" über dem Rand steht
-  function reihe(abstand, takt) {
+  // Einer nach dem anderen, jedes, sobald es ganz im Bild ist
+  function reihe(takt) {
     var naechster = 0;
     var waechter = new IntersectionObserver(function (eintraege) {
       eintraege.filter(function (e) { return e.isIntersecting; }).forEach(function (e) {
@@ -182,12 +182,12 @@
         naechster = start + takt;
         setTimeout(function () { e.target.classList.add("an"); }, start - jetzt);
       });
-    }, { rootMargin: "0px 0px -" + abstand + " 0px", threshold: 1 });
+    }, { threshold: 1 });
     return waechter;
   }
 
-  var haken = reihe("22%", 700);
-  var symbole = reihe("0%", 450);
+  var haken = reihe(500);
+  var symbole = reihe(450);
 
   document.querySelectorAll(".zeichnung, .haken, .topic svg").forEach(function (el) {
     el.classList.add("wartet");
