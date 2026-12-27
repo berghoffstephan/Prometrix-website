@@ -458,7 +458,7 @@ section { padding: 96px 0; }
     column-gap: 5.424%; /* 64 von 1180 px, wie im Video */
   }
 
-  /* Vor dem Start ist schon das Chaos zu sehen (Standbild = erstes Bild des Videos).
+  /* Vor dem Start ist schon der geschlossene Kasten zu sehen (Standbild = erstes Bild des Videos).
      Spielt das Video nicht, setzt bewegung.js .film-fertig: Dann erscheint die fertige Grafik. */
   .mit-film:not(.film-fertig) > .models-film { opacity: 1; }
   .models.mit-film:not(.film-fertig) .model svg { opacity: 0; }
@@ -486,6 +486,31 @@ section { padding: 96px 0; }
   .film-laeuft > .model-film { opacity: 1; }
   .model.film-laeuft svg { opacity: 0; }
 }
+
+/* Handy: Werkzeugkasten ueber den drei Werkzeugen. Ohne Video steht er offen da. */
+.kasten { display: none; }
+
+@media (max-width: 760px) {
+  .kasten { display: block; }
+
+  .models .kasten svg {
+    width: min(100%, 351px);
+    height: auto;
+    aspect-ratio: 702 / 592;
+    margin: 0 auto;
+  }
+}
+
+.k-a, .k-b, .k-c, .k-innen, .k-schloss { stroke: var(--neon); stroke-width: 2.6; stroke-linejoin: round; }
+.k-a { fill: #15555b; }
+.k-b { fill: #17424f; }
+.k-c { fill: #143145; }
+.k-innen { fill: #0c1729; }
+.k-fein { stroke: var(--neon); stroke-width: 1.5; opacity: 0.35; }
+.k-licht { fill: rgba(0, 255, 198, 0.3); }
+.k-griff { fill: none; stroke: var(--neon); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.k-schloss { fill: var(--night); stroke-width: 2; }
+.k-name { fill: var(--white); font: 700 21px var(--font); text-anchor: middle; }
 
 .models-more {
   display: flex;
@@ -984,7 +1009,7 @@ section { padding: 96px 0; }
 .loop-steps {
   padding: 0;
   list-style: none;
-  border-top: 2px solid var(--night);
+  border-top: 2px solid var(--neon);
 }
 
 .loop-steps li {
@@ -992,7 +1017,7 @@ section { padding: 96px 0; }
   grid-template-columns: 48px 1fr;
   gap: 24px;
   padding: 28px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-night);
 }
 
 .loop-steps b {
@@ -1001,7 +1026,7 @@ section { padding: 96px 0; }
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--night);
+  border: 2px solid var(--neon);
   color: var(--white);
   font-size: 20px;
 }
@@ -1010,7 +1035,7 @@ section { padding: 96px 0; }
 
 .loop-steps p { margin-top: 8px; }
 
-.loop-steps strong { color: var(--green-text); }
+.loop-steps strong { color: var(--neon); }
 
 .note {
   max-width: 760px;
@@ -1033,24 +1058,27 @@ section { padding: 96px 0; }
   width: 100%;
 }
 
-.cube-figure .line { stroke-width: 1.8; }
-.cube-figure .line-soft { stroke-width: 0.9; }
+.cube-figure .line { stroke: var(--green); stroke-width: 1.8; }
+.cube-figure .line-soft { stroke: rgba(0, 143, 114, 0.45); stroke-width: 0.9; }
+.cube-figure .face-a { fill: rgba(0, 143, 114, 0.24); }
+.cube-figure .face-b { fill: rgba(0, 143, 114, 0.13); }
+.cube-figure .face-c { fill: rgba(0, 143, 114, 0.06); }
 
 .cube-dim {
   fill: none;
-  stroke: var(--white);
+  stroke: var(--night);
   stroke-width: 1.1;
 }
 
 .cube-label {
-  fill: var(--white);
+  fill: var(--night);
   font: 600 9px var(--font);
   text-anchor: middle;
 }
 
 .dimensions > div {
   padding: 24px 0;
-  border-bottom: 1px solid var(--line-night);
+  border-bottom: 1px solid var(--line);
 }
 
 .dimensions > div:first-child { padding-top: 0; }
@@ -1059,7 +1087,7 @@ section { padding: 96px 0; }
 
 .dimensions p { margin-top: 8px; }
 
-.dimensions .items { color: var(--white); }
+.dimensions .items { color: var(--night); }
 
 .questions {
   width: 100%;
@@ -1069,8 +1097,8 @@ section { padding: 96px 0; }
 
 .questions caption {
   padding-bottom: 16px;
-  border-bottom: 2px solid var(--neon);
-  color: var(--white);
+  border-bottom: 2px solid var(--night);
+  color: var(--night);
   font-size: 20px;
   font-weight: 700;
   text-align: left;
@@ -1079,14 +1107,14 @@ section { padding: 96px 0; }
 .questions th,
 .questions td {
   padding: 20px 32px 20px 0;
-  border-bottom: 1px solid var(--line-night);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
 
 .questions tbody th {
   width: 30%;
-  color: var(--white);
+  color: var(--night);
   font-weight: 600;
 }
 
@@ -1187,7 +1215,10 @@ section { padding: 96px 0; }
   counter-reset: chain;
 }
 
+/* Ziffer und Text nebeneinander: Die zweite Zeile beginnt unter dem Wort, nicht unter der Ziffer */
 .chain li {
+  display: flex;
+  gap: 0.27em;
   padding: 12px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.12);
@@ -1198,7 +1229,7 @@ section { padding: 96px 0; }
 }
 
 .chain li::before {
-  content: counter(chain) " ";
+  content: counter(chain);
   color: var(--neon);
 }
 
